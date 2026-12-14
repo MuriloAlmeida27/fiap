@@ -7,11 +7,13 @@ Classificação de tumores de mama como **malignos** ou **benignos** com Machine
 
 ```
 ├── notebooks/
-│   └── 01_eda_cancer_mama.ipynb   # Análise exploratória dos dados (EDA)
+│   ├── 01_eda_cancer_mama.ipynb   # Análise exploratória dos dados (EDA)
+│   └── 02_preprocessamento.ipynb  # Pipeline de pré-processamento
 ├── reports/
 │   └── figuras/                   # Gráficos gerados pelo notebook (para a apresentação)
 ├── src/
-│   └── dados.py                   # Carregamento via kagglehub e preparação básica
+│   ├── dados.py                   # Carregamento via kagglehub e preparação básica
+│   └── preprocessamento.py        # Qualidade, divisão treino/validação/teste e pipeline
 └── requirements.txt
 ```
 
@@ -30,5 +32,8 @@ utilizar os certificados confiáveis do sistema operacional.
 
 1. **Análise exploratória (concluída):** qualidade dos dados, balanceamento, distribuições, correlação,
    multicolinearidade, ranking de relevância das variáveis e PCA 2D. As conclusões estão na seção 9 do notebook.
-2. **Modelagem (próxima etapa):** comparação de modelos de classificação, com foco em *recall* da classe maligna
+2. **Pré-processamento (concluído):** remoção de `id` e `Unnamed: 32`, codificação do alvo (M = 1, B = 0),
+   verificação de qualidade, divisão estratificada 60/20/20 antes de qualquer ajuste, remoção de variáveis
+   redundantes (|r| ≥ 0,90, aprendida só no treino) e `Pipeline` + `ColumnTransformer` com `StandardScaler`.
+3. **Modelagem (próxima etapa):** comparação de modelos de classificação, com foco em *recall* da classe maligna
    e interpretabilidade.

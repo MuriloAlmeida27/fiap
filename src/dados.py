@@ -1,8 +1,7 @@
 """
 Carregamento e preparação básica do dataset Breast Cancer Wisconsin (Diagnostic).
-
 Fonte: Kaggle - uciml/breast-cancer-wisconsin-data (arquivo data.csv).
-O download é feito via kagglehub, conforme o código disponibilizado pelo próprio Kaggle.
+Disponibilizado pelo próprio Kaggle.
 """
 
 import warnings
@@ -21,9 +20,6 @@ COLUNA_ALVO = "diagnosis"
 def _habilitar_certificados_do_sistema() -> None:
     """Usa o repositório de certificados do sistema operacional (quando disponível).
 
-    Em redes corporativas com inspeção de SSL, o Python pode não reconhecer o
-    certificado da empresa e falhar com CERTIFICATE_VERIFY_FAILED. A biblioteca
-    `truststore` resolve isso usando os certificados confiáveis do Windows/macOS.
     """
     try:
         import truststore

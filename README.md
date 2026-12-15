@@ -6,6 +6,8 @@ Classificação de tumores de mama como **malignos** ou **benignos** com Machine
 ## Estrutura
 
 ```
+├── dados/
+│   └── processados/               # Treino, validação e teste prontos para a modelagem (CSV)
 ├── notebooks/
 │   ├── 01_eda_cancer_mama.ipynb   # Análise exploratória dos dados (EDA)
 │   └── 02_preprocessamento.ipynb  # Pipeline de pré-processamento
@@ -35,5 +37,6 @@ utilizar os certificados confiáveis do sistema operacional.
 2. **Pré-processamento (concluído):** remoção de `id` e `Unnamed: 32`, codificação do alvo (M = 1, B = 0),
    verificação de qualidade, divisão estratificada 60/20/20 antes de qualquer ajuste, remoção de variáveis
    redundantes (|r| ≥ 0,90, aprendida só no treino) e `Pipeline` + `ColumnTransformer` com `StandardScaler`.
+   Os dados prontos para a modelagem estão em `dados/processados/`.
 3. **Modelagem (próxima etapa):** comparação de modelos de classificação, com foco em *recall* da classe maligna
    e interpretabilidade.

@@ -6,11 +6,14 @@ Este módulo reúne as etapas usadas no notebook 02_preprocessamento.ipynb:
 1. verificação de qualidade (ausentes e inconsistências);
 2. divisão estratificada em treino, validação e teste;
 3. remoção de variáveis redundantes (correlação alta), aprendida só no treino;
-4. pipeline do scikit-learn com ColumnTransformer + StandardScaler.
+4. pipeline do scikit-learn com ColumnTransformer + StandardScaler;
+5. gravação dos dados prontos para modelagem em CSV.
 
 Regra geral: tudo que "aprende" alguma coisa com os dados (médias, desvios, quais colunas
 remover) é ajustado SOMENTE no conjunto de treino, para evitar vazamento de dados.
 """
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -169,3 +172,23 @@ def criar_preprocessador(limiar_correlacao: float | None = 0.90) -> Pipeline:
     ])
     # Mantém a saída como DataFrame (com nomes de colunas), o que facilita a interpretação
     return preprocessador.set_output(transform="pandas")
+
+
+# ---------------------------------------------------------------------------
+# 5. Gravação dos dados prontos para modelagem
+# ---------------------------------------------------------------------------
+def salvar_dados_processados(
+    conjuntos: dict[str, tuple[pd.DataFrame, pd.Series]], pasta: Path
+) -> dict[str, Path]:
+    """Grava um CSV por conjunto: features já processadas + alvo (`maligno`) na última coluna.
+
+    `conjuntos` associa o nome do arquivo ao par (features, alvo), por exemplo
+    {"treino": (Z_treino, y_treino)}. Devolve o caminho de cada arquivo gravado.
+    """
+    pasta = Path(pasta)
+    pasta.mkdir(parents=True, exist_ok=True)
+    caminhos = {}
+    for nome, (features, alvo) in conjuntos.items():
+        caminhos[nome] = pasta / f"{nome}.csv"
+        features.assign(maligno=alvo).to_csv(caminhos[nome], index=False)
+    return caminhos

@@ -20,7 +20,8 @@ warnings.filterwarnings("ignore", message=".*'C' was deprecated.*", category=Fut
 
 META_RECALL = 0.98
 
-X, y = preparar_dados(carregar_dados_brutos())
+df_bruto = carregar_dados_brutos()
+X, y = preparar_dados(df_bruto)
 X_treino, X_val, X_teste, y_treino, y_val, y_teste = dividir_treino_validacao_teste(X, y, seed=SEED)
 PASTA_RESULTADOS.mkdir(exist_ok=True)
 
@@ -69,6 +70,19 @@ erros = pd.DataFrame({"real": y_teste.values, "previsto": prev_teste, "probabili
 erros = erros[erros["real"] != erros["previsto"]].sort_values("probabilidade")
 print("Erros no teste (1 = maligno)")
 print(erros.to_string(), "\n")
+
+# Falsos negativos: linha original do data.csv comparada às médias de cada classe
+for indice in erros.index[(erros["real"] == 1) & (erros["previsto"] == 0)]:
+    perfil = pd.DataFrame({
+        "exame": X.loc[indice],
+        "média benignos": X[y == 0].mean(),
+        "média malignos": X[y == 1].mean(),
+        "percentil entre malignos": [(X.loc[y == 1, c] < X.loc[indice, c]).mean() * 100 for c in X.columns],
+    })
+    print(f"Falso negativo: id {df_bruto.loc[indice, 'id']} | linha {indice + 2} do data.csv "
+          f"| diagnóstico {df_bruto.loc[indice, 'diagnosis']}")
+    print(perfil.to_string(float_format="{:.4g}".format), "\n")
+    perfil.to_csv(PASTA_RESULTADOS / f"08_falso_negativo_id_{df_bruto.loc[indice, 'id']}.csv")
 
 # Coeficientes: variáveis padronizadas, então são comparáveis entre si
 nomes = modelo.named_steps["preprocessamento"].get_feature_names_out()

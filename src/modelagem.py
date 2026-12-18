@@ -5,10 +5,23 @@ Convenção: classe positiva = 1 = maligno. Todas as métricas abaixo são calcu
 do ponto de vista da detecção de tumores malignos.
 """
 
+from pathlib import Path
+
 import pandas as pd
 from sklearn.metrics import (
     accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score,
 )
+
+COLUNA_ALVO = "maligno"
+
+
+def ler_conjunto(pasta: Path, nome: str) -> tuple[pd.DataFrame, pd.Series]:
+    """Lê um dos CSVs de `dados/processados/` (treino, validacao ou teste).
+
+    Devolve as features (já padronizadas no notebook 02) e o alvo (1 = maligno, 0 = benigno).
+    """
+    dados = pd.read_csv(Path(pasta) / f"{nome}.csv")
+    return dados.drop(columns=COLUNA_ALVO), dados[COLUNA_ALVO]
 
 
 def calcular_metricas(y_real, y_previsto, prob_maligno=None) -> dict:
@@ -39,8 +52,21 @@ def calcular_metricas(y_real, y_previsto, prob_maligno=None) -> dict:
 def avaliar_modelo(modelo, X, y) -> dict:
     """Aplica um modelo já treinado em (X, y) e devolve as métricas de `calcular_metricas`."""
     y_previsto = modelo.predict(X)
-    prob = modelo.predict_proba(X)[:, 1] if hasattr(modelo, "predict_proba") else None
-    return calcular_metricas(y, y_previsto, prob)
+    return calcular_metricas(y, y_previsto, pontuacao_maligno(modelo, X))
+
+
+def pontuacao_maligno(modelo, X):
+    """Pontuação de malignidade usada na ROC-AUC.
+
+    Usa a probabilidade (`predict_proba`) quando o modelo a oferece. O SVM, por padrão, não
+    calcula probabilidades; nesse caso usamos a distância até a fronteira (`decision_function`),
+    que ordena os exames da mesma forma e é suficiente para a ROC-AUC.
+    """
+    if hasattr(modelo, "predict_proba"):
+        return modelo.predict_proba(X)[:, 1]
+    if hasattr(modelo, "decision_function"):
+        return modelo.decision_function(X)
+    return None
 
 
 def tabela_metricas(resultados: dict[str, dict]) -> pd.DataFrame:

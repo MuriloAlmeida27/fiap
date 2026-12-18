@@ -44,4 +44,5 @@ utilizar os certificados confiáveis do sistema operacional.
 3. **Modelagem (em andamento):** a partir de `dados/processados/`. Métrica principal: *recall* da classe maligna,
    com F1 e precisão de apoio; baseline "sempre benigno" (accuracy de 62%, recall 0). Cinco modelos comparados
    (Regressão Logística, KNN, Árvore de Decisão, Random Forest e SVM) na validação e com validação cruzada 5-fold;
-   Regressão Logística e SVM seguem para o ajuste fino.
+   ajuste fino com `GridSearchCV` e limiar de decisão. Modelo final: Regressão Logística (`C = 0,1`,
+   `class_weight = "balanced"`, 30 variáveis, limiar 0,378), com recall de 97,7% na validação.

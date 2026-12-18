@@ -89,3 +89,46 @@ A accuracy é reportada, mas não decide: com 37% de malignos, o baseline atinge
   validação cruzada é usada como confirmação do ranking.
 
 **Conclusão:** Regressão Logística e SVM seguem para o ajuste de hiperparâmetros e do limiar de decisão.
+
+## 8. Ajuste fino (`07_ajuste_fino.py`)
+
+### 8.1 Busca de hiperparâmetros
+
+`GridSearchCV` com validação cruzada estratificada 5-fold no treino; critério de escolha: maior F1 médio.
+O recall é priorizado na etapa seguinte, pelo limiar de decisão.
+
+| Modelo | Hiperparâmetros testados | Combinações |
+|---|---|---|
+| Regressão Logística | `C` ∈ {0,01; 0,1; 1; 10; 100}, `class_weight` ∈ {None, balanced}, limiar de correlação ∈ {0,90; None} | 20 |
+| SVM | `C` ∈ {0,1; 1; 10; 100}, `gamma` ∈ {scale; 0,001; 0,01; 0,1}, `class_weight` ∈ {None, balanced}, limiar de correlação ∈ {0,90; None} | 64 |
+
+| Modelo | Versão | Recall CV | F1 CV | Recall val. | FN val. | FP val. |
+|---|---|---|---|---|---|---|
+| Regressão Logística | padrão | 0,930 | 0,951 | 0,977 | 1 | 1 |
+| Regressão Logística | ajustada (`C=0,1`, balanced, 30 var.) | **0,961** | 0,965 | 0,953 | 2 | 2 |
+| SVM | padrão | 0,906 | 0,930 | 0,953 | 2 | 1 |
+| SVM | ajustado (`C=10`, `gamma=0,001`, balanced, 30 var.) | **0,961** | 0,969 | 0,953 | 2 | 2 |
+
+O ajuste elevou o recall médio da validação cruzada (341 exames) e reduziu sua variação. Na validação (114 exames),
+a diferença entre a versão padrão e a ajustada da Regressão Logística é de um exame em cada tipo de erro, dentro da
+variação esperada para esse tamanho de amostra. A escolha segue a validação cruzada, por se basear em mais exames.
+
+### 8.2 Limiar de decisão
+
+Previsões *out-of-fold* (`cross_val_predict`) da Regressão Logística ajustada no treino; regra: maior limiar com
+recall ≥ 98%. Limiar obtido: **0,378**.
+
+| Conjunto | Limiar | Recall | Precisão | Especificidade | FN | FP |
+|---|---|---|---|---|---|---|
+| Treino (out-of-fold) | 0,50 | 0,961 | 0,968 | 0,981 | 5 | 4 |
+| Treino (out-of-fold) | 0,38 | 0,984 | 0,940 | 0,963 | 2 | 8 |
+| Validação | 0,50 | 0,953 | 0,953 | 0,972 | 2 | 2 |
+| Validação | 0,38 | **0,977** | 0,894 | 0,930 | **1** | 5 |
+
+A meta de 98% é uma decisão de projeto para triagem; o valor deve ser validado com a equipe médica.
+
+### 8.3 Modelo final
+
+**Regressão Logística**, `C = 0,1`, `class_weight = "balanced"`, 30 variáveis padronizadas, limiar de decisão 0,378.
+Escolhida em vez do SVM pelo desempenho equivalente na validação cruzada, aliado à interpretabilidade dos
+coeficientes e às probabilidades diretas, que permitem o ajuste do limiar.

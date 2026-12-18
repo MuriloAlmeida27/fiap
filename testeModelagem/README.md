@@ -9,6 +9,7 @@
 | `04_random_forest.py` | Random Forest |
 | `05_svm.py` | SVM (kernel RBF) |
 | `06_comparar_todos.py` | Tabela comparativa |
+| `07_ajuste_fino.py` | Busca de hiperparâmetros (Regressão Logística e SVM) e limiar de decisão |
 
 Execução, a partir da raiz do repositório:
 

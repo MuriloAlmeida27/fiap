@@ -18,6 +18,7 @@ Classificação de tumores de mama como **malignos** ou **benignos** com Machine
 │   ├── dados.py                   # Carregamento via kagglehub e preparação básica
 │   ├── preprocessamento.py        # Qualidade, divisão treino/validação/teste e pipeline
 │   └── modelagem.py               # Leitura dos CSVs processados e métricas de avaliação
+├── testeModelagem/                # Um script Python por modelo, para gerar as evidências
 └── requirements.txt
 ```
 

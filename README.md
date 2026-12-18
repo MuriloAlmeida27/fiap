@@ -10,12 +10,15 @@ Classificação de tumores de mama como **malignos** ou **benignos** com Machine
 │   └── processados/               # Treino, validação e teste prontos para a modelagem (CSV)
 ├── notebooks/
 │   ├── 01_eda_cancer_mama.ipynb   # Análise exploratória dos dados (EDA)
-│   └── 02_preprocessamento.ipynb  # Pipeline de pré-processamento
+│   ├── 02_preprocessamento.ipynb  # Pipeline de pré-processamento
+│   └── 03_modelagem.ipynb         # Treino, comparação e avaliação dos modelos
 ├── reports/
 │   └── figuras/                   # Gráficos gerados pelo notebook (para a apresentação)
 ├── src/
 │   ├── dados.py                   # Carregamento via kagglehub e preparação básica
-│   └── preprocessamento.py        # Qualidade, divisão treino/validação/teste e pipeline
+│   ├── preprocessamento.py        # Qualidade, divisão treino/validação/teste e pipeline
+│   └── modelagem.py               # Leitura dos CSVs processados e métricas de avaliação
+├── testeModelagem/                # Um script Python por modelo, para gerar as evidências
 └── requirements.txt
 ```
 
@@ -38,5 +41,7 @@ utilizar os certificados confiáveis do sistema operacional.
    verificação de qualidade, divisão estratificada 60/20/20 antes de qualquer ajuste, remoção de variáveis
    redundantes (|r| ≥ 0,90, aprendida só no treino) e `Pipeline` + `ColumnTransformer` com `StandardScaler`.
    Os dados prontos para a modelagem estão em `dados/processados/`.
-3. **Modelagem (próxima etapa):** comparação de modelos de classificação, com foco em *recall* da classe maligna
-   e interpretabilidade.
+3. **Modelagem (em andamento):** a partir de `dados/processados/`. Métrica principal: *recall* da classe maligna,
+   com F1 e precisão de apoio; baseline "sempre benigno" (accuracy de 62%, recall 0). Cinco modelos comparados
+   (Regressão Logística, KNN, Árvore de Decisão, Random Forest e SVM) na validação e com validação cruzada 5-fold;
+   Regressão Logística e SVM seguem para o ajuste fino.

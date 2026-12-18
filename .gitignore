@@ -8,3 +8,4 @@ data/
 *.csv
 # Exceção: dados prontos para a modelagem são versionados
 !dados/processados/*.csv
+testeModelagem/resultados/

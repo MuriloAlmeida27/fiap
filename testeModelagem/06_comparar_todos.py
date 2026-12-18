@@ -1,6 +1,3 @@
-"""Executa os cinco modelos e o baseline e monta a tabela comparativa (validação)."""
-import sys
-
 from comum import PASTA_RESULTADOS, SEED, avaliar_modelo, carregar_csvs, tabela_metricas
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -18,12 +15,12 @@ ALGORITMOS = {
     "SVM": SVC(random_state=SEED),
 }
 
+PASTA_RESULTADOS.mkdir(exist_ok=True)
 X_treino, y_treino, X_val, y_val = carregar_csvs()
 resultados = {nome: avaliar_modelo(alg.fit(X_treino, y_treino), X_val, y_val) for nome, alg in ALGORITMOS.items()}
 tabela = tabela_metricas(resultados).sort_values(["falsos negativos", "falsos positivos"])
 
-print("Comparação na VALIDAÇÃO (ordenada por malignos não detectados e depois por falsos alarmes)\n")
+print("Comparação na validação\n")
 print(tabela.to_string())
-PASTA_RESULTADOS.mkdir(exist_ok=True)
 tabela.to_csv(PASTA_RESULTADOS / "06_comparacao_validacao.csv")
-print(f"\nTabela salva em: testeModelagem/resultados/06_comparacao_validacao.csv")
+print("\nTabela: testeModelagem/resultados/06_comparacao_validacao.csv")

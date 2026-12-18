@@ -10,6 +10,7 @@
 | `05_svm.py` | SVM (kernel RBF) |
 | `06_comparar_todos.py` | Tabela comparativa |
 | `07_ajuste_fino.py` | Busca de hiperparâmetros (Regressão Logística e SVM) e limiar de decisão |
+| `08_teste_final.py` | Avaliação única no teste, coeficientes, permutação e SHAP; salva `modelos/modelo_final.joblib` |
 
 Execução, a partir da raiz do repositório:
 

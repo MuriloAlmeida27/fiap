@@ -46,3 +46,5 @@ utilizar os certificados confiáveis do sistema operacional.
    (Regressão Logística, KNN, Árvore de Decisão, Random Forest e SVM) na validação e com validação cruzada 5-fold;
    ajuste fino com `GridSearchCV` e limiar de decisão. Modelo final: Regressão Logística (`C = 0,1`,
    `class_weight = "balanced"`, 30 variáveis, limiar 0,378), com recall de 97,7% na validação.
+   **Teste (avaliação única):** recall de 97,6% (41 de 42 malignos), F1 de 0,93 e ROC-AUC de 0,997.
+   Interpretação com coeficientes, importância por permutação e SHAP.

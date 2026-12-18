@@ -132,3 +132,46 @@ A meta de 98% é uma decisão de projeto para triagem; o valor deve ser validado
 **Regressão Logística**, `C = 0,1`, `class_weight = "balanced"`, 30 variáveis padronizadas, limiar de decisão 0,378.
 Escolhida em vez do SVM pelo desempenho equivalente na validação cruzada, aliado à interpretabilidade dos
 coeficientes e às probabilidades diretas, que permitem o ajuste do limiar.
+
+## 9. Avaliação final e interpretação (`08_teste_final.py`)
+
+### 9.1 Teste (114 exames, 42 malignos)
+
+Avaliação única, após todas as decisões. Modelo treinado apenas com o treino.
+
+| Conjunto | Limiar | Accuracy | Recall | Precisão | F1 | Especificidade | ROC-AUC | FN | FP |
+|---|---|---|---|---|---|---|---|---|---|
+| Teste | 0,38 (oficial) | 0,947 | **0,976** | 0,891 | 0,932 | 0,931 | 0,997 | **1** | 5 |
+| Teste | 0,50 (referência) | 0,982 | 0,952 | 1,000 | 0,976 | 1,000 | 0,997 | 2 | 0 |
+| Validação | 0,38 | 0,947 | 0,977 | 0,894 | 0,933 | 0,930 | 0,995 | 1 | 5 |
+
+Teste e validação têm resultados praticamente idênticos, o que indica ausência de sobreajuste às decisões tomadas
+na validação.
+
+### 9.2 Erros
+
+- 5 falsos positivos, todos com probabilidade entre 0,40 e 0,50 (faixa incluída pela redução do limiar).
+- 1 falso negativo, com probabilidade 0,23. Seria necessário um limiar ≤ 0,23 para detectá-lo, o que geraria
+  muitos falsos positivos.
+
+### 9.3 Interpretação
+
+| Técnica | O que mede |
+|---|---|
+| Coeficientes | efeito de +1 desvio-padrão da variável no log-odds de malignidade |
+| Importância por permutação | piora da log-loss no teste ao embaralhar a variável (30 repetições) |
+| SHAP (`LinearExplainer`) | contribuição de cada variável em cada previsão, global e por exame |
+
+As três técnicas apontam os mesmos grupos de variáveis:
+
+- **textura** (`texture_worst`, `texture_mean`);
+- **pontos côncavos** (`concave points_mean`, `concave points_worst`);
+- **tamanho do núcleo** (`radius`, `perimeter`, `area`, sobretudo `_worst`).
+
+Todos têm coeficiente positivo: valores maiores aumentam a probabilidade de malignidade, o que é coerente com a
+EDA e com os critérios citopatológicos (núcleos maiores, contorno irregular e cromatina heterogênea). Como as 30
+variáveis foram mantidas, a regularização distribui o peso entre variáveis correlacionadas (por exemplo, raio,
+perímetro e área). O efeito deve ser lido por grupo.
+
+O falso negativo tem textura cerca de 0,8 desvio-padrão abaixo da média, padrão típico de tumores benignos, e
+esse fator superou a contribuição dos pontos côncavos (SHAP, gráfico de cascata).
